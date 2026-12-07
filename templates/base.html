@@ -14,7 +14,20 @@
   </head>
 
   <body class="bg-light">
-    <aside class="sidebar bg-white border-end position-fixed top-0 start-0 d-flex flex-column">
+    <aside class="sidebar offcanvas-lg offcanvas-start bg-white border-end d-flex flex-column"
+       tabindex="-1"
+       id="sidebarMenu"
+       aria-label="Menu principal">
+       <div class="offcanvas-header d-lg-none">
+          <h5 class="offcanvas-title">Menu principal</h5>
+
+          <button type="button"
+                  class="btn-close"
+                  data-bs-dismiss="offcanvas"
+                  data-bs-target="#sidebarMenu"
+                  aria-label="Fermer">
+          </button>
+        </div>
       <div class="border-bottom px-3 py-3 d-flex align-items-center gap-2">
         <div class="logo-box bg-primary rounded d-flex align-items-center justify-content-center text-white fw-bold px-4">STA</div>
 
@@ -76,7 +89,17 @@
     </aside>
 
     <main class="main-content overflow-hidden">
-      <header class="topbar bg-white border-bottom px-4 d-flex justify-content-end align-items-center">
+      <header class="topbar bg-white border-bottom px-3 px-lg-4 d-flex justify-content-between justify-content-lg-end align-items-center">
+        <button class="btn btn-outline-primary d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#sidebarMenu"
+                aria-controls="sidebarMenu"
+                aria-label="Ouvrir le menu">
+
+          <i class="bi bi-list fs-4"></i>
+
+        </button>
         <div class="d-flex align-items-center gap-3">
           {% if request.user.is_authenticated %}
             <div class="text-end">
