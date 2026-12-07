@@ -66,7 +66,19 @@ body {
 }
 
 .left-side {
-  background: #eef2f7;
+  background: linear-gradient(
+    rgba(5, 25, 55, 0.75),
+    rgba(5, 25, 55, 0.65)
+  ), url("../images/bg.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.left-side .text-dark,
+.left-side .text-secondary {
+  color: #ffffff !important;
 }
 
 .logo-box {
@@ -81,9 +93,12 @@ input.form-control {
 .btn-auth {
   height: 52px;
 }
-
-@media (max-width: 992px) {
-  .left-side {
-    display: none !important;
-  }
+.auth-body {
+    background-image: url("../images/bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
 }
+
+
