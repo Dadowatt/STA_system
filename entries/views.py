@@ -39,13 +39,13 @@ class DashboardView(LoginRequiredMixin, ListView):
         return context
 
 
-class CategorieListView(ListView):
+class CategorieListView(LoginRequiredMixin, ListView):
     model = Category
     template_name = 'entries/list_categorie.html'
     context_object_name = 'categories'
 
 
-class EntryListView(ListView):
+class EntryListView(LoginRequiredMixin, ListView):
     model = Entry
     template_name = 'entries/liste.html'
     context_object_name = 'entries'
@@ -54,7 +54,7 @@ class EntryListView(ListView):
     
 
 
-class EntryDetailView(DetailView):
+class EntryDetailView(LoginRequiredMixin, DetailView):
     model = Entry
     template_name = 'entries/detail.html'
     context_object_name = 'entry'
