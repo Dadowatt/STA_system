@@ -2,6 +2,18 @@
 
 **STA** est une application web développée avec **Django** pour centraliser et suivre les activités d'une équipe de développement : corrections de bugs, sprints, veille technologique et autres interventions.
 
+## Démonstration en ligne
+
+L'application est déployée sur **PythonAnywhere** et accessible gratuitement à l'adresse suivante :
+
+[![Voir la démonstration](https://img.shields.io/badge/D%C3%A9mo-Voir%20l%27application-0d6efd?style=for-the-badge)](https://dadowatt.pythonanywhere.com)
+
+**Lien direct :** https://dadowatt.pythonanywhere.com
+
+Vous pouvez créer un compte pour découvrir les fonctionnalités de l'application.
+
+Cette version est destinée à la démonstration. Veuillez utiliser uniquement des données fictives et des images non confidentielles, car les activités sont partagées entre les utilisateurs connectés et les images téléversées sont accessibles par leur URL directe.
+
 ## 1. Fonctionnalités
 
 ### Comptes utilisateurs
@@ -26,17 +38,24 @@
 - Pagination : **4 activités par page** sur le tableau de bord et **3 activités par page** dans la liste générale.
 - Gestion des catégories dans l'interface d'administration Django.
 
+### Interface utilisateur
+
+- Pages de connexion et d'inscription personnalisées avec des images d'arrière-plan.
+- Interface responsive avec Bootstrap 5.
+- Menu de navigation latéral adapté aux ordinateurs, tablettes et téléphones grâce au composant Offcanvas de Bootstrap.
+- Cartes du tableau de bord adaptées aux écrans mobiles.
+
 ### Traçabilité avec les signaux Django
 
-Un signal `post_save` est déclenché lors de la création d'une activité (`Entry`). Il affiche dans la console du serveur un message indiquant l'auteur et la date.
+Un signal `post_save` est déclenché lors de la création d'une activité (`Entry`). Il affiche dans la console du serveur un message indiquant l'auteur et la date de création.
 
 Exemple :
 
 ```text
-[LOG] Entry créée par utilisateur123 le 23/11/2026 à 13:30:00+00:00
+[LOG] Entry créée par utilisateur123 le 2026-11-23 13:30:00+00:00
 ```
 
-**Important :** il s'agit actuellement d'un message dans le terminal, et non d'un système d'export ou d'archivage permanent des logs.
+**Important :** il s'agit actuellement d'un message dans la console du serveur, et non d'un système d'export ou d'archivage permanent des logs.
 
 ## 2. Technologies utilisées
 
@@ -44,13 +63,19 @@ Exemple :
 | --- | --- |
 | **Python** | Logique applicative |
 | **Django 6.0.5** | Framework web, authentification et vues basées sur les classes |
-| **MySQL** | Stockage des utilisateurs, catégories et activités |
+| **MySQL** | Base de données en développement local |
+| **SQLite** | Base de données en production |
+| **PythonAnywhere** | Hébergement de l'application en production |
 | **HTML / CSS** | Structure et présentation des pages |
 | **Bootstrap 5** | Mise en page responsive et composants d'interface |
+| **Bootstrap Icons** | Icônes de l'interface |
 | **Pillow** | Traitement des fichiers image dans Django |
 | **python-dotenv** | Chargement de la configuration depuis un fichier `.env` |
 
-Les versions exactes des dépendances Python sont renseignées dans `requirements.txt`.
+Les versions exactes des dépendances Python sont renseignées dans :
+
+- `requirements.txt` pour le développement local.
+- `requirements-prod.txt` pour la production.
 
 ## 3. Architecture et modèles
 
@@ -84,20 +109,24 @@ STA_system/
 │   ├── urls.py             # Routes de l'application
 │   ├── views.py            # Vues Django basées sur les classes
 │   └── templates/          # Pages de connexion, inscription et activités
-├── static/css/style.css    # Styles personnalisés
+├── static/
+│   ├── css/style.css       # Styles personnalisés
+│   └── images/             # Images statiques de l'interface
 ├── templates/base.html     # Structure générale de l'interface
 ├── .env.example            # Exemple de configuration locale
-├── requirements.txt        # Dépendances Python
-└── manage.py               # Commandes Django
+├── requirements.txt        # Dépendances de développement
+├── requirements-prod.txt   # Dépendances de production
+├── manage.py               # Commandes Django
+└── README.md               # Documentation du projet
 ```
 
 ## 4. Installation en local
 
 ### Prérequis
 
-- Python et `pip`
-- MySQL installé et démarré
-- Git
+- Python 3.12 ou 3.13 et `pip` (Python 3.13 est utilisé en production).
+- MySQL installé et démarré.
+- Git.
 
 ### Étape 1 — Cloner le dépôt
 
@@ -151,6 +180,7 @@ DB_PORT=3306
 
 SECRET_KEY=votre_cle_secrete_django
 DEBUG=True
+ENVIRONMENT=development
 ```
 
 Pour générer une clé secrète Django :
@@ -214,31 +244,54 @@ Se connecter à `/admin/`, puis ouvrir **Entries > Categories** pour créer les 
 
 Les protections actuellement mises en place comprennent :
 
-- l'authentification Django ;
-- le middleware CSRF pour les formulaires ;
-- `LoginRequiredMixin` pour le tableau de bord, la création, la modification et la suppression ;
-- `UserPassesTestMixin` pour empêcher un utilisateur de modifier ou supprimer une activité dont il n'est pas l'auteur ;
-- les validateurs de mots de passe de Django.
+- L'authentification Django.
+- Le middleware CSRF pour les formulaires.
+- `LoginRequiredMixin` pour protéger le tableau de bord, la liste et le détail des activités, les catégories ainsi que les pages de création, de modification et de suppression.
+- `UserPassesTestMixin` pour empêcher un utilisateur de modifier ou supprimer une activité dont il n'est pas l'auteur.
+- Les validateurs de mots de passe de Django.
 
-**Point restant à corriger :** dans le code publié sur GitHub, les vues de liste générale, de détail et de catégories ne sont pas toutes protégées par `LoginRequiredMixin`. Le projet ne garantit donc pas encore que seules les personnes connectées puissent consulter toutes les pages.
+### Sécurité en production
 
-## 7. Limites et améliorations envisagées
+- Désactivation du mode `DEBUG`.
+- Protection des cookies de session et CSRF via HTTPS.
+- Configuration des domaines autorisés (`ALLOWED_HOSTS`).
+- Communication sécurisée via HTTPS.
+- Stockage des variables sensibles dans un fichier `.env` exclu du dépôt Git.
 
-- Restreindre l'accès aux pages de liste, de détail et de catégories aux utilisateurs connectés.
-- Gérer l'affichage des activités **sans image**, car le champ est facultatif.
+Les utilisateurs authentifiés peuvent consulter les activités partagées. Seul l'auteur d'une activité peut la modifier ou la supprimer depuis les vues correspondantes de STA.
+
+## 7. Déploiement en production
+
+L'application est hébergée sur **PythonAnywhere** avec Python 3.13 et Django 6.0.5.
+
+| Élément | Configuration |
+| --- | --- |
+| Hébergement | Offre gratuite PythonAnywhere |
+| Serveur d'application | WSGI |
+| Base de données | SQLite |
+| Dépendances | `requirements-prod.txt` |
+| Fichiers statiques | Collectés avec `collectstatic` dans `staticfiles/` |
+| Images téléversées | Dossier `media/` |
+| Protocole | HTTPS |
+
+La variable `ENVIRONMENT=production` permet à Django d'utiliser SQLite en production, tandis que MySQL reste utilisé en développement local. Les deux bases de données sont indépendantes.
+
+Le déploiement utilise une clé secrète propre à la production et un fichier `.env` distinct de celui du développement local.
+
+## 8. Limites et améliorations envisagées
+
+- Finaliser la gestion de l'affichage des activités sans image sur l'ensemble des pages.
 - Ajouter un formulaire de création de catégorie directement dans STA, avec des permissions adaptées.
 - Renforcer et tester la validation des formulaires.
 - Remplacer les textes statiques de certaines pages par les véritables données des activités.
 - Rendre fonctionnel le bouton « Exporter les logs » (actuellement présent dans l'interface sans fonctionnalité associée).
+- Implémenter un système de notification automatique à destination des superviseurs. Les messages de notification actuellement affichés ne déclenchent pas d'envoi réel.
 - Ajouter des tests automatisés pour les droits d'accès et les opérations CRUD.
 - Mettre en place un stockage durable des journaux d'activité si un audit permanent est nécessaire.
+- Protéger l'accès direct aux images téléversées si l'application doit traiter des données confidentielles.
 
-Les messages affichés dans l'interface à propos de notifications aux superviseurs ne correspondent pas encore à un système de notification implémenté.
-
-## Développé par
+## Développée par
 
 **Dado Watt**  
-Développeuse Web, Web Mobile et IA  
 
-Projet individuel réalisé dans le cadre de la formation Simplon Sénégal.  
-
+Projet individuel réalisé dans le cadre de la formation Simplon Sénégal.
