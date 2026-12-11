@@ -1,20 +1,19 @@
 {% extends 'base.html' %}
 {% block content %}
-  <div class="container-fluid p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="container-fluid p-0 p-lg-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
       <div class="d-flex align-items-center gap-3">
-        <a href="{% url 'dashboard' %}" class="btn btn-light border rounded-3"><i class="bi bi-chevron-left"></i></a>
+        <a href="{% url 'dashboard' %}" class="btn btn-light border rounded-3"><i class="bi bi-chevron-left text-primary"></i></a>
 
         <h3 class="fw-bold mb-0">Détails de l'activité</h3>
       </div>
 
-      <div class="d-flex gap-2">
+      <div class="d-flex flex-column flex-sm-row gap-2">
         {% if request.user == entry.auteur %}
         <a href="{% url 'entry-delete' entry.pk %}" class="btn btn-light border text-danger">
     <i class="bi bi-trash me-2"></i>
     Supprimer
 </a>
-
         <a href="{% url 'entry-update' entry.pk %}" class="btn btn-primary">
     <i class="bi bi-pencil-square me-2"></i>
     Modifier
@@ -24,7 +23,7 @@
     </div>
 
     <div class="card border-0 shadow-sm rounded-4">
-      <div class="card-body p-4">
+      <div class="card-body p-3 p-md-4">
         <div class="row mb-4">
           <div class="col-lg-4 mb-4 mb-lg-0">
             <small class="text-uppercase text-secondary fw-semibold">Titre de l'activité</small>
@@ -46,9 +45,11 @@
             <small class="text-uppercase text-secondary fw-semibold">Date d'intervention</small>
 
             <div class="mt-2 d-flex align-items-center gap-2">
-              <span class="text-secondary"><i class="bi bi-calendar-event"></i></span>
+              <span class="text-secondary"><i class="bi bi-calendar-event text-primary"></i></span>
 
-              <span class="fw-semibold">12/10/2023</span>
+              <span class="fw-semibold">
+                  {{ entry.date_creation|date:"d/m/Y" }}
+              </span>
             </div>
           </div>
         </div>
@@ -70,9 +71,18 @@
         <div>
           <small class="text-uppercase text-secondary fw-semibold d-block mb-3">Preuves ou captures d'écran</small>
 
-          <div class="bg-light border rounded-4 overflow-hidden" style="height: 260px;">
-            <img src="{{ entry.image.url }}" alt="{{ entry.titre }}" class="w-100 h-100" style="object-fit: cover;" />
-          </div>
+          {% if entry.image %}
+              <div class="bg-light border rounded-4 overflow-hidden">
+                  <img src="{{ entry.image.url }}"
+                      alt="{{ entry.titre }}"
+                      class="img-fluid w-100"
+                      style="max-height: 400px; object-fit: contain;" />
+              </div>
+          {% else %}
+              <p class="text-secondary">
+                  Aucune capture d'écran disponible.
+              </p>
+          {% endif %}
         </div>
       </div>
     </div>

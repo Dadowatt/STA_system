@@ -5,6 +5,11 @@ from django.urls import reverse_lazy
 from .forms import RegisterForm, EntryForm
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
 
 
 class DashboardView(LoginRequiredMixin, ListView):
@@ -97,3 +102,113 @@ class EntryDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     def test_func(self):
         entry = self.get_object()
         return self.request.user == entry.auteur
+
+
+@login_required
+def export_logs(request):
+
+    entries = Entry.objects.all().select_related(
+    'categorie', 'auteur'
+    ).order_by('-date_creation')
+
+    # Création du fichier Excel
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Historique des activités"
+
+    # En-têtes du tableau
+    sheet.append([
+        'ID',
+        'Titre',
+        'Catégorie',
+        'Description',
+        'Auteur',
+        'Date de création'
+    ])
+
+    # Ajout des activités
+    for entry in entries:
+        sheet.append([
+            entry.id,
+            entry.titre,
+            entry.categorie.nom,
+            entry.contenu,
+            entry.auteur.get_full_name() or entry.auteur.username,
+            timezone.localtime(entry.date_creation).replace(tzinfo=None)
+        ])
+
+        # Protection contre l'injection de formules
+        for cell in sheet[sheet.max_row][1:5]:
+            cell.data_type = 's'
+
+    # Style des en-têtes
+    for cell in sheet[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill(
+            fill_type="solid",
+            fgColor="0D6EFD"
+        )
+        cell.alignment = Alignment(
+            horizontal="center",
+            vertical="center"
+        )
+
+    sheet.row_dimensions[1].height = 30
+
+    # Largeur des colonnes
+    sheet.column_dimensions['A'].width = 8
+    sheet.column_dimensions['B'].width = 35
+    sheet.column_dimensions['C'].width = 25
+    sheet.column_dimensions['D'].width = 60
+    sheet.column_dimensions['E'].width = 25
+    sheet.column_dimensions['F'].width = 25
+
+    # Bordures
+    border = Border(
+        bottom=Side(style="thin", color="DEE2E6")
+    )
+
+    # Mise en forme des lignes
+    for row in sheet.iter_rows(min_row=2):
+
+        for cell in row:
+            cell.alignment = Alignment(
+                vertical="center",
+                wrap_text=True
+            )
+
+            cell.border = border
+
+            if cell.row % 2 == 0:
+                cell.fill = PatternFill(
+                    fill_type="solid",
+                    fgColor="EEF4FF"
+                )
+
+        # Centrer les identifiants
+        row[0].alignment = Alignment(
+            horizontal="center",
+            vertical="center"
+        )
+
+        # Format des dates
+        row[5].number_format = "dd/mm/yyyy hh:mm"
+
+    # Activation des filtres
+    sheet.auto_filter.ref = sheet.dimensions
+
+    # Figer la première ligne
+    sheet.freeze_panes = "A2"
+
+    # Téléchargement du fichier Excel
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="historique_activites.xlsx"'
+    )
+
+    workbook.save(response)
+
+    return response

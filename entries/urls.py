@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import DashboardView, EntryDetailView, EntryListView, EntryUpdateView, EntryCreateView, EntryDeleteView, CategorieListView
 from django.contrib.auth import views as auth_views
-from .views import RegisterView
+from .views import RegisterView, export_logs
 from .forms import LoginForm
 
 
@@ -16,4 +16,5 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
     path('login/',auth_views.LoginView.as_view(template_name='registration/login.html',authentication_form=LoginForm), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('export-logs/', export_logs, name='export-logs'),
 ]
